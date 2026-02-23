@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus v1.0 — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c8102e;
+    --red-light: #f9e8eb;
+    --red-mid: #e8b0b8;
+    --text: #1a1a1a;
+    --text2: #555;
+    --text3: #999;
+    --border: #e5e5e5;
+    --bg: #f4f4f4;
+    --white: #ffffff;
+    --sidebar-w: 215px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); font-size:13px; display:flex; min-height:100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width:var(--sidebar-w); min-height:100vh; background:var(--white);
+    border-right:1px solid var(--border); display:flex; flex-direction:column;
+    position:fixed; top:0; left:0; z-index:100;
+  }
+  .logo-area {
+    padding:20px 18px 18px; border-bottom:1px solid var(--border);
+  }
+  .logo-box {
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo-icon {
+    width:46px; height:46px; border:2px solid var(--text); display:flex; align-items:center;
+    justify-content:center; font-size:18px; font-weight:700; letter-spacing:-1px;
+    color:var(--white); background:var(--text); flex-shrink:0; position:relative;
+  }
+  .logo-icon .s { color:var(--red); }
+  .logo-text { line-height:1.25; }
+  .logo-text .l1 { font-size:11px; font-weight:700; letter-spacing:.5px; color:var(--text); }
+  .logo-text .l2 { font-size:10px; font-weight:700; letter-spacing:.5px; color:var(--red); }
+  .logo-text .l3 { font-size:9px; font-weight:400; color:var(--text3); letter-spacing:.3px; margin-top:2px; }
+  .nav { padding:12px 0; flex:1; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:9px 18px;
+    cursor:pointer; color:var(--text3); font-size:13px; font-weight:400;
+    border-left:3px solid transparent; transition:all .15s;
+  }
+  .nav-item:hover { color:var(--text); background:#fafafa; }
+  .nav-item.active { color:var(--red); font-weight:500; border-left-color:var(--red); background:var(--red-light); }
+  .nav-item svg { flex-shrink:0; }
+  .sidebar-footer {
+    padding:14px 18px; border-top:1px solid var(--border);
+    font-size:11px; color:var(--text3);
+  }
+
+  /* ── TOPBAR ── */
+  .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+  .topbar {
+    height:56px; background:var(--white); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; padding:0 24px; gap:16px;
+    position:sticky; top:0; z-index:50;
+  }
+  .topbar-title { font-size:18px; font-weight:600; color:var(--text); margin-right:8px; }
+  .search-box {
+    flex:1; max-width:400px; display:flex; align-items:center; gap:8px;
+    background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:7px 12px;
+  }
+  .search-box input { background:none; border:none; outline:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); width:100%; }
+  .search-box input::placeholder { color:var(--text3); }
+  .topbar-right { margin-left:auto; }
+  .user-btn {
+    display:flex; align-items:center; gap:8px; border:1px solid var(--border);
+    border-radius:8px; padding:7px 12px; cursor:pointer; background:var(--white);
+    transition:border-color .15s;
+  }
+  .user-btn:hover { border-color:var(--red); }
+  .user-name { font-size:13px; font-weight:500; color:var(--text); }
+  .user-role { font-size:11px; color:var(--text3); }
+  .chevron { color:var(--text3); font-size:11px; margin-left:4px; }
+
+  /* ── CONTENT ── */
+  .content { padding:22px 24px; flex:1; }
+
+  /* Sub-header */
+  .content-header {
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;
+  }
+  .content-desc { font-size:13px; color:var(--text3); }
+  .time-pills { display:flex; gap:4px; }
+  .time-pill {
+    padding:5px 14px; border-radius:20px; font-size:12px; font-weight:400; cursor:pointer;
+    color:var(--text3); border:none; background:none; font-family:'Inter',sans-serif; transition:all .15s;
+  }
+  .time-pill:hover { color:var(--text); }
+  .time-pill.active { background:var(--red-light); color:var(--red); font-weight:500; border:1px solid var(--red-mid); }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+  .kpi-card {
+    background:var(--white); border:1px solid var(--border); border-radius:10px; padding:18px;
+    position:relative; overflow:hidden;
+    animation:fadeUp .35s ease both;
+  }
+  .kpi-card.accent { border-top:3px solid var(--red); }
+  .kpi-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+  .kpi-icon-box {
+    width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:var(--red-light);
+  }
+  .kpi-icon-box svg { color:var(--red); }
+  .kpi-badge {
+    font-size:10px; font-weight:500; padding:2px 8px; border-radius:10px;
+  }
+  .kpi-badge.up { background:#e8f5e9; color:#2e7d32; }
+  .kpi-badge.neutral { background:#fff8e1; color:#f57f17; }
+  .kpi-label { font-size:11px; color:var(--text3); font-weight:400; margin-bottom:4px; text-transform:uppercase; letter-spacing:.6px; }
+  .kpi-value { font-size:26px; font-weight:700; color:var(--text); line-height:1; }
+  .kpi-value span { font-size:13px; font-weight:400; color:var(--text3); }
+  .kpi-sub { font-size:11px; color:var(--text3); margin-top:6px; }
+
+  /* ── CHARTS ROW 1 ── */
+  .row { display:grid; gap:14px; margin-bottom:18px; }
+  .row-2-1 { grid-template-columns:2fr 1fr; }
+  .row-3 { grid-template-columns:1fr 1fr 1fr; }
+  .row-2 { grid-template-columns:1.4fr 1fr; }
+
+  .card {
+    background:var(--white); border:1px solid var(--border); border-radius:10px; padding:18px;
+    animation:fadeUp .4s ease both;
+  }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .card-title { font-size:13px; font-weight:600; color:var(--text); }
+  .card-sub { font-size:11px; color:var(--text3); margin-top:1px; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; }
+  .leg-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text3); }
+  .leg-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+
+  /* BAR CHART */
+  .bar-chart-wrap { height:160px; display:flex; align-items:flex-end; gap:6px; }
+  .bc-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+  .bc-bar { width:100%; border-radius:3px 3px 0 0; transition:opacity .15s; cursor:pointer; }
+  .bc-bar:hover { opacity:.75; }
+  .bc-lbl { font-size:9px; color:var(--text3); text-align:center; writing-mode:vertical-lr; transform:rotate(180deg); max-height:52px; overflow:hidden; }
+
+  /* DONUT */
+  .donut-section { display:flex; gap:16px; align-items:center; }
+  .donut-rel { position:relative; width:130px; height:130px; flex-shrink:0; }
+  .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .donut-val { font-size:20px; font-weight:700; color:var(--text); }
+  .donut-lbl { font-size:10px; color:var(--text3); }
+  .donut-items { flex:1; display:flex; flex-direction:column; gap:10px; }
+  .donut-row { display:flex; align-items:center; justify-content:space-between; }
+  .donut-row-left { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text2); }
+  .donut-row-val { font-size:12px; font-weight:600; color:var(--text); }
+  .donut-prog { height:3px; border-radius:2px; background:var(--border); margin-top:3px; overflow:hidden; }
+  .donut-prog-fill { height:100%; border-radius:2px; }
+
+  /* INDUSTRIES */
+  .ind-list { display:flex; flex-direction:column; gap:11px; }
+  .ind-item {}
+  .ind-row { display:flex; justify-content:space-between; margin-bottom:5px; font-size:12px; }
+  .ind-name { color:var(--text2); }
+  .ind-pct { font-weight:600; color:var(--text); }
+  .prog-track { height:5px; background:var(--bg); border-radius:3px; overflow:hidden; border:1px solid var(--border); }
+  .prog-fill { height:100%; border-radius:3px; transition:width .9s cubic-bezier(.4,0,.2,1); }
+
+  /* LINE CHART */
+  .line-wrap { height:110px; position:relative; }
+  .line-wrap svg { overflow:visible; }
+  .axis-labels { display:flex; justify-content:space-between; margin-top:6px; }
+  .axis-lbl { font-size:10px; color:var(--text3); }
+
+  /* TABLE */
+  .table-card { background:var(--white); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:18px; }
+  .table-top { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .table-title { font-size:13px; font-weight:600; }
+  .table-actions { display:flex; gap:8px; align-items:center; }
+  .tbl-search {
+    display:flex; align-items:center; gap:7px; background:var(--bg); border:1px solid var(--border);
+    border-radius:7px; padding:5px 10px;
+  }
+  .tbl-search input { background:none; border:none; outline:none; font-size:12px; font-family:'Inter',sans-serif; color:var(--text); width:140px; }
+  .tbl-search input::placeholder { color:var(--text3); }
+  .btn { padding:6px 14px; border-radius:7px; border:1px solid var(--border); background:var(--white); font-size:12px; font-family:'Inter',sans-serif; cursor:pointer; color:var(--text2); font-weight:500; transition:all .15s; }
+  .btn:hover { border-color:var(--text2); }
+  .btn-red { background:var(--red); color:#fff; border-color:var(--red); }
+  .btn-red:hover { background:#a8001f; border-color:#a8001f; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:9px 18px; text-align:left; font-size:10px; color:var(--text3); font-weight:500; text-transform:uppercase; letter-spacing:1px; border-bottom:1px solid var(--border); background:#fafafa; }
+  td { padding:12px 18px; border-bottom:1px solid #f0f0f0; font-size:12px; color:var(--text2); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#fafafa; }
+  .plot-id { font-weight:600; color:var(--text); font-size:12px; }
+  .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:500; }
+  .badge::before { content:''; width:5px; height:5px; border-radius:50%; }
+  .badge-avail { background:#e8f5e9; color:#2e7d32; }
+  .badge-avail::before { background:#2e7d32; }
+  .badge-plan { background:var(--red-light); color:var(--red); }
+  .badge-plan::before { background:var(--red); }
+  .action-link { color:var(--red); font-size:12px; cursor:pointer; font-weight:500; text-decoration:none; }
+  .action-link:hover { text-decoration:underline; }
+  .tbl-footer { padding:10px 18px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:#fafafa; }
+  .tbl-info { font-size:11px; color:var(--text3); }
+  .pager { display:flex; gap:4px; }
+  .page-btn { width:26px; height:26px; border-radius:5px; border:1px solid var(--border); background:var(--white); font-size:12px; cursor:pointer; color:var(--text3); display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; }
+  .page-btn.active { background:var(--red); color:#fff; border-color:var(--red); font-weight:600; }
+  .page-btn:hover:not(.active) { border-color:var(--text3); color:var(--text); }
+
+  /* BOTTOM ROW */
+  .features-list { display:flex; flex-direction:column; gap:8px; }
+  .feat-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg); border-radius:8px; border:1px solid var(--border); }
+  .feat-icon { width:30px; height:30px; border-radius:7px; background:var(--red-light); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .feat-body .feat-title { font-size:12px; font-weight:500; color:var(--text); }
+  .feat-body .feat-desc { font-size:11px; color:var(--text3); margin-top:1px; }
+
+  .docs-list { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+  .doc-item { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--bg); border:1px solid var(--border); border-radius:7px; }
+  .doc-left { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text2); }
+  .doc-btn { font-size:11px; color:var(--red); cursor:pointer; font-weight:500; }
+
+  /* MAP */
+  .map-body {
+    background:#eef2f7; border-radius:0 0 10px 10px; height:220px; position:relative; overflow:hidden;
+  }
+  .map-grid-lines {
+    position:absolute; inset:0;
+    background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);
+    background-size:36px 36px;
+  }
+  .map-dot { position:absolute; transform:translate(-50%,-50%); cursor:pointer; }
+  .map-dot-ring {
+    width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .map-dot-ring::after {
+    content:''; position:absolute; inset:-5px; border-radius:50%; opacity:.25;
+    animation:ripple 2s infinite;
+  }
+  @keyframes ripple { 0%,100%{transform:scale(1);opacity:.25} 50%{transform:scale(1.8);opacity:0} }
+  .map-tip {
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    white-space:nowrap; background:var(--white); border:1px solid var(--border);
+    border-radius:6px; padding:3px 8px; font-size:10px; color:var(--text); font-weight:500;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  .map-legend { position:absolute; top:10px; right:10px; background:var(--white); border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:5px; }
+  .map-leg-row { display:flex; align-items:center; gap:6px; font-size:10px; color:var(--text3); }
+  .map-leg-dot { width:7px; height:7px; border-radius:50%; }
+
+  /* ACTIVITY */
+  .act-list { display:flex; flex-direction:column; }
+  .act-item { display:flex; gap:11px; padding:11px 0; border-bottom:1px solid #f0f0f0; }
+  .act-item:last-child { border-bottom:none; }
+  .act-icon { width:30px; height:30px; border-radius:7px; background:var(--red-light); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:13px; }
+  .act-body .act-title { font-size:12px; font-weight:500; color:var(--text); }
+  .act-body .act-meta { font-size:11px; color:var(--text3); margin-top:1px; }
+  .act-time { margin-left:auto; font-size:11px; color:var(--text3); white-space:nowrap; padding-top:2px; }
+
+  /* SPARKLINE in KPI */
+  .kpi-spark { margin-top:10px; }
+
+  /* Pricing stat */
+  .price-box { background:var(--red-light); border:1px solid var(--red-mid); border-radius:8px; padding:12px; margin-bottom:10px; }
+  .price-box .lbl { font-size:10px; color:var(--red); text-transform:uppercase; letter-spacing:.8px; margin-bottom:3px; }
+  .price-box .val { font-size:22px; font-weight:700; color:var(--red); }
+  .price-box .note { font-size:11px; color:var(--text3); margin-top:2px; }
+  .price-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .price-stat { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; }
+  .price-stat .ps-lbl { font-size:10px; color:var(--text3); }
+  .price-stat .ps-val { font-size:18px; font-weight:700; color:var(--text); margin-top:2px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .kpi-card:nth-child(1){animation-delay:.04s}
+  .kpi-card:nth-child(2){animation-delay:.08s}
+  .kpi-card:nth-child(3){animation-delay:.12s}
+  .kpi-card:nth-child(4){animation-delay:.16s}
+
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-box">
+      <div class="logo-icon"><span class="s">S</span>D</div>
+      <div class="logo-text">
+        <div class="l1">ELSEWEDY</div>
+        <div class="l2">INDUSTRIAL</div>
+        <div class="l1">DEVELOPMENT</div>
+        <div class="l3">BY ELSEWEDY ELECTRIC</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Projects
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Plots
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Investors
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Documents
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+      Translations
+    </div>
+    <div class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      Settings
+    </div>
+  </nav>
+  <div class="sidebar-footer">© 2026 Reflections | Nexus v1.0</div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="topbar-title">Dashboard</span>
+    <div class="search-box">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search">
+    </div>
+    <div class="topbar-right">
+      <div class="user-btn">
+        <div>
+          <div class="user-name">Ahmed Moammed</div>
+          <div class="user-role">Authorized Dealer</div>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Sub-header -->
+    <div class="content-header">
+      <span class="content-desc">Overview of your business performance</span>
+      <div class="time-pills">
+        <button class="time-pill active" onclick="setActive(this)">This Year</button>
+        <button class="time-pill" onclick="setActive(this)">This Month</button>
+        <button class="time-pill" onclick="setActive(this)">This Week</button>
+        <button class="time-pill" onclick="setActive(this)">Today</button>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card accent">
+        <div class="kpi-top">
+          <div class="kpi-icon-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          </div>
+          <span class="kpi-badge neutral">Planning</span>
+        </div>
+        <div class="kpi-label">Total Land Area</div>
+        <div class="kpi-value">1.40 <span>M m²</span></div>
+        <div class="kpi-sub">Industria Sadat — Sadat City</div>
+        <div class="kpi-spark">
+          <svg width="100%" height="24" viewBox="0 0 160 24">
+            <defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8102e" stop-opacity=".15"/><stop offset="100%" stop-color="#c8102e" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,20 L27,16 L54,18 L80,10 L107,13 L134,6 L160,8 L160,24 L0,24Z" fill="url(#sg1)"/>
+            <path d="M0,20 L27,16 L54,18 L80,10 L107,13 L134,6 L160,8" fill="none" stroke="#c8102e" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-top">
+          <div class="kpi-icon-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <span class="kpi-badge up">+12 new</span>
+        </div>
+        <div class="kpi-label">Total Plots Listed</div>
+        <div class="kpi-value">47</div>
+        <div class="kpi-sub">All available — no sold plots</div>
+        <div class="kpi-spark">
+          <svg width="100%" height="24" viewBox="0 0 160 24">
+            <defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8102e" stop-opacity=".15"/><stop offset="100%" stop-color="#c8102e" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,22 L27,18 L54,15 L80,13 L107,9 L134,10 L160,5 L160,24 L0,24Z" fill="url(#sg2)"/>
+            <path d="M0,22 L27,18 L54,15 L80,13 L107,9 L134,10 L160,5" fill="none" stroke="#c8102e" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-top">
+          <div class="kpi-icon-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <span class="kpi-badge neutral">In Progress</span>
+        </div>
+        <div class="kpi-label">Active Projects</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub">All in Planning phase</div>
+        <div class="kpi-spark">
+          <svg width="100%" height="24" viewBox="0 0 160 24">
+            <path d="M0,24 L40,20 L80,18 L120,16 L160,14" fill="none" stroke="#c8102e" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-top">
+          <div class="kpi-icon-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <span class="kpi-badge up">5 types</span>
+        </div>
+        <div class="kpi-label">Industries Served</div>
+        <div class="kpi-value">5</div>
+        <div class="kpi-sub">Food · Eng · Logistics · Chem · Textile</div>
+        <div class="kpi-spark">
+          <svg width="100%" height="24" viewBox="0 0 160 24">
+            <path d="M0,20 L32,16 L64,17 L96,10 L128,12 L160,7" fill="none" stroke="#c8102e" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 1: Bar + Donut -->
+    <div class="row row-2-1">
+      <!-- Bar Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Plot Area Distribution</div>
+            <div class="card-sub">By plot group — m² · Industria Sadat</div>
+          </div>
+          <div class="legend">
+            <div class="leg-item"><span class="leg-dot" style="background:#c8102e"></span>Area (m²)</div>
+            <div class="leg-item"><span class="leg-dot" style="background:#e8b0b8"></span>Available</div>
+          </div>
+        </div>
+        <div class="bar-chart-wrap" id="barChart"></div>
+        <div style="height:1px;background:var(--border);margin-top:4px"></div>
+      </div>
+
+      <!-- Donut Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Plot Status</div>
+        </div>
+        <div class="donut-section">
+          <div class="donut-rel">
+            <svg width="130" height="130" viewBox="0 0 130 130" id="donutSvg"></svg>
+            <div class="donut-center">
+              <div class="donut-val">47</div>
+              <div class="donut-lbl">Plots</div>
+            </div>
+          </div>
+          <div class="donut-items" id="donutItems"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: Industries + Line + Pricing -->
+    <div class="row row-3">
+      <!-- Industries -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Industries Breakdown</div>
+        </div>
+        <div class="ind-list" id="indList"></div>
+      </div>
+
+      <!-- Line Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Plot Size Trend</div>
+          <span style="font-size:11px;color:var(--text3)">by cluster</span>
+        </div>
+        <div class="line-wrap">
+          <svg width="100%" height="110" viewBox="0 0 260 110" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="lgrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c8102e" stop-opacity=".12"/>
+                <stop offset="100%" stop-color="#c8102e" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="0" y1="27" x2="260" y2="27" stroke="#eee" stroke-width="1"/>
+            <line x1="0" y1="55" x2="260" y2="55" stroke="#eee" stroke-width="1"/>
+            <line x1="0" y1="83" x2="260" y2="83" stroke="#eee" stroke-width="1"/>
+            <!-- Area -->
+            <path d="M0,85 C30,80 55,60 87,55 C119,50 140,65 174,35 C200,14 230,40 260,25 L260,110 L0,110Z" fill="url(#lgrad)"/>
+            <!-- Line -->
+            <path d="M0,85 C30,80 55,60 87,55 C119,50 140,65 174,35 C200,14 230,40 260,25" fill="none" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/>
+            <!-- Dots -->
+            <circle cx="87" cy="55" r="3.5" fill="#c8102e"/>
+            <circle cx="174" cy="35" r="3.5" fill="#c8102e"/>
+            <circle cx="260" cy="25" r="3.5" fill="#fff" stroke="#c8102e" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="axis-labels">
+          <span class="axis-lbl">5k m²</span>
+          <span class="axis-lbl">10k m²</span>
+          <span class="axis-lbl">15k m²</span>
+          <span class="axis-lbl">20k+ m²</span>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Pricing Status</div>
+        </div>
+        <div class="price-box">
+          <div class="lbl">Base Price</div>
+          <div class="val">$0.00</div>
+          <div class="note">Pending investor negotiations</div>
+        </div>
+        <div class="price-stats">
+          <div class="price-stat">
+            <div class="ps-lbl">Available</div>
+            <div class="ps-val">47</div>
+            <div style="font-size:10px;color:var(--text3)">plots</div>
+          </div>
+          <div class="price-stat">
+            <div class="ps-lbl">Sold</div>
+            <div class="ps-val" style="color:var(--text3)">0</div>
+            <div style="font-size:10px;color:var(--text3)">plots</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-top">
+        <div class="table-title">Project Plots — Industria Sadat</div>
+        <div class="table-actions">
+          <div class="tbl-search">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search plots…">
+          </div>
+          <button class="btn">Filter</button>
+          <button class="btn btn-red">+ Add Plot</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Plot Number</th>
+            <th>Area (m²)</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Zone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="plot-id">F-4-12,13,14,15,16,17</span></td><td>20,278.13</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">F-Block / Full Cluster</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">F-4-12,14,16</span></td><td>10,969.83</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">F-Block / Even</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">F-4-13,15,17</span></td><td>9,308.30</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">F-Block / Odd</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">W-1-1</span></td><td>9,846.66</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">W-Block</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">SR-6-1</span></td><td>9,811.25</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">SR-Block</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">SR-1-4</span></td><td>5,582.21</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">SR-Block</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">SR-6-2</span></td><td>10,466.88</td><td style="color:#999">TBD</td><td><span class="badge badge-avail">Available</span></td><td style="color:#999">SR-Block</td><td><a class="action-link">Details</a></td></tr>
+          <tr><td><span class="plot-id">F-4-12</span></td><td>4,858.82</td><td style="color:#999">TBD</td><td><span class="badge badge-plan">Planning</span></td><td style="color:#999">F-Block / Single</td><td><a class="action-link">Details</a></td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-footer">
+        <span class="tbl-info">Showing 8 of 47 plots</span>
+        <div class="pager">
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="row row-2">
+      <!-- Left: Features + Docs -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Key Features -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Key Features</div>
+            <span style="font-size:11px;color:var(--text3)">Industria Sadat</span>
+          </div>
+          <div class="features-list">
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Accessibility to major highways</div>
+                <div class="feat-desc">Direct road network connectivity</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Designated utility areas</div>
+                <div class="feat-desc">Power, water & telecom zones</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </div>
+              <div class="feat-body">
+                <div class="feat-title">Parking zones for heavy vehicles</div>
+                <div class="feat-desc">Dedicated logistics infrastructure</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Project Documents</div>
+          </div>
+          <div class="docs-list">
+            <div class="doc-item"><div class="doc-left"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Project Brochure</div><span class="doc-btn">↓ Download</span></div>
+            <div class="doc-item"><div class="doc-left"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Masterplan Layout (PDF)</div><span class="doc-btn">↓ Download</span></div>
+            <div class="doc-item"><div class="doc-left"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Investors Guide</div><span class="doc-btn">↓ Download</span></div>
+            <div class="doc-item"><div class="doc-left"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Masterplan Layout (CAD)</div><span class="doc-btn">↓ Download</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Map + Activity -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Map -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div class="card-title">Location Map</div>
+            <span style="font-size:11px;color:var(--text3)">Sadat City, Egypt</span>
+          </div>
+          <div class="map-body">
+            <div class="map-grid-lines"></div>
+            <!-- Connector lines -->
+            <svg style="position:absolute;inset:0;width:100%;height:100%">
+              <line x1="22%" y1="55%" x2="43%" y2="47%" stroke="#c8102e" stroke-width="1" stroke-dasharray="5,4" opacity=".4"/>
+              <line x1="43%" y1="47%" x2="68%" y2="36%" stroke="#555" stroke-width="1" stroke-dasharray="5,4" opacity=".3"/>
+            </svg>
+            <!-- Industria Sadat -->
+            <div class="map-dot" style="left:43%;top:47%">
+              <div class="map-dot-ring" style="background:#c8102e;width:14px;height:14px;box-shadow:0 0 0 3px rgba(200,16,46,.2)"></div>
+              <div style="position:absolute;inset:-5px;border-radius:50%;background:#c8102e;opacity:.15;animation:ripple 2s infinite"></div>
+              <div class="map-tip" style="bottom:20px">Industria Sadat</div>
+            </div>
+            <!-- Alexandria -->
+            <div class="map-dot" style="left:22%;top:55%">
+              <div class="map-dot-ring" style="background:#555;width:10px;height:10px"></div>
+              <div class="map-tip" style="bottom:18px;font-size:9px">Alexandria Port</div>
+            </div>
+            <!-- Cairo -->
+            <div class="map-dot" style="left:68%;top:36%">
+              <div class="map-dot-ring" style="background:#888;width:10px;height:10px"></div>
+              <div class="map-tip" style="bottom:18px;font-size:9px">Cairo Airport</div>
+            </div>
+            <!-- Legend -->
+            <div class="map-legend">
+              <div class="map-leg-row"><span class="map-leg-dot" style="background:#c8102e"></span>Project Site</div>
+              <div class="map-leg-row"><span class="map-leg-dot" style="background:#555"></span>Alexandria Port</div>
+              <div class="map-leg-row"><span class="map-leg-dot" style="background:#888"></span>Cairo Airport</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Activity</div>
+            <a class="action-link" style="font-size:11px">View All</a>
+          </div>
+          <div class="act-list">
+            <div class="act-item">
+              <div class="act-icon">📍</div>
+              <div class="act-body">
+                <div class="act-title">Plot SR-6-2 added to listing</div>
+                <div class="act-meta">10,466.88 m² — SR Block</div>
+              </div>
+              <div class="act-time">2h ago</div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon">🌍</div>
+              <div class="act-body">
+                <div class="act-title">Arabic translation updated</div>
+                <div class="act-meta">Industria Sadat — description</div>
+              </div>
+              <div class="act-time">5h ago</div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon">📄</div>
+              <div class="act-body">
+                <div class="act-title">Investors Guide uploaded</div>
+                <div class="act-meta">PDF — Project Documents</div>
+              </div>
+              <div class="act-time">1d ago</div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon">🗺</div>
+              <div class="act-body">
+                <div class="act-title">Masterplan layout published</div>
+                <div class="act-meta">CAD + PDF versions available</div>
+              </div>
+              <div class="act-time">2d ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+// ── TIME PILLS ──
+function setActive(el) {
+  document.querySelectorAll('.time-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── BAR CHART ──
+const plots = [
+  {label:'F-4-12..17', area:20278},
+  {label:'F-4-12,14,16', area:10969},
+  {label:'F-4-13,15,17', area:9308},
+  {label:'W-1-1', area:9846},
+  {label:'SR-6-1', area:9811},
+  {label:'SR-1-4', area:5582},
+  {label:'SR-6-2', area:10466},
+  {label:'F-4-12', area:4858},
+];
+const maxA = Math.max(...plots.map(p => p.area));
+const bc = document.getElementById('barChart');
+plots.forEach(p => {
+  const h = Math.round((p.area / maxA) * 145);
+  bc.innerHTML += `
+    <div class="bc-group">
+      <div style="display:flex;flex-direction:column;justify-content:flex-end;height:145px">
+        <div class="bc-bar" style="height:${h}px;background:#c8102e;opacity:.85" title="${p.label}: ${p.area.toLocaleString()} m²"></div>
+      </div>
+      <div class="bc-lbl">${p.label.substring(0, 9)}</div>
+    </div>`;
+});
+
+// ── DONUT ──
+const dData = [
+  {label:'Available', count:47, pct:88, color:'#c8102e'},
+  {label:'Planning',  count:3,  pct:6,  color:'#e8b0b8'},
+  {label:'Reserved',  count:0,  pct:6,  color:'#e5e5e5'},
+];
+const svg = document.getElementById('donutSvg');
+const cx=65, cy=65, r=50, iR=34;
+let angle = -Math.PI/2;
+dData.filter(d=>d.count>0||d.pct>0).forEach(d => {
+  const a = (d.pct/100)*2*Math.PI;
+  const x1=cx+r*Math.cos(angle), y1=cy+r*Math.sin(angle);
+  angle+=a;
+  const x2=cx+r*Math.cos(angle), y2=cy+r*Math.sin(angle);
+  const large=a>Math.PI?1:0;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',`M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2}Z`);
+  path.setAttribute('fill',d.color);
+  svg.appendChild(path);
+});
+const inner=document.createElementNS('http://www.w3.org/2000/svg','circle');
+inner.setAttribute('cx',cx); inner.setAttribute('cy',cy); inner.setAttribute('r',iR);
+inner.setAttribute('fill','white');
+svg.appendChild(inner);
+const di=document.getElementById('donutItems');
+dData.forEach(d=>{
+  di.innerHTML+=`<div>
+    <div class="donut-row">
+      <div class="donut-row-left"><span style="width:8px;height:8px;border-radius:2px;background:${d.color};display:inline-block"></span>${d.label}</div>
+      <span class="donut-row-val">${d.count}</span>
+    </div>
+    <div class="donut-prog"><div class="donut-prog-fill" style="width:${d.pct}%;background:${d.color}"></div></div>
+  </div>`;
+});
+
+// ── INDUSTRIES ──
+const inds = [
+  {name:'Food Processing', pct:28, color:'#c8102e'},
+  {name:'Engineering',     pct:22, color:'#555'},
+  {name:'Logistics',       pct:20, color:'#888'},
+  {name:'Chemicals',       pct:18, color:'#e8b0b8'},
+  {name:'Textiles',        pct:12, color:'#ccc'},
+];
+const il=document.getElementById('indList');
+inds.forEach(i=>{
+  il.innerHTML+=`<div class="ind-item">
+    <div class="ind-row"><span class="ind-name">${i.name}</span><span class="ind-pct">${i.pct}%</span></div>
+    <div class="prog-track"><div class="prog-fill" style="width:${i.pct}%;background:${i.color}"></div></div>
+  </div>`;
+});
+</script>
+</body>
+</html>
